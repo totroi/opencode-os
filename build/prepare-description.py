@@ -75,10 +75,12 @@ def patch_config_sh(description):
         fail("upstream config.sh exit hook changed")
     if "update-m1n1 /boot/efi/m1n1/boot.bin" not in text:
         fail("upstream config.sh boot hook changed")
-    # Upstream enables initial-setup on every non-GNOME/non-KDE image. Our
-    # profile ignores that package and provides its own first-boot service, so
-    # skip the block (otherwise `systemctl enable initial-setup` fails under
-    # `set -e` and, even if it existed, would launch a text wizard on tty1).
+    # Upstream enables initial-setup on every non-GNOME/non-KDE image. We
+    # provide our own first-boot service, so skip the block (otherwise
+    # `systemctl enable initial-setup` would start a text wizard on tty1).
+    # Note: the package still has to be installed because upstream Minimal
+    # lists it explicitly; KIWI cannot both install and ignore it (dnf5 fails
+    # with "matches only excluded packages"). The chroot hook disables it too.
     old_guard = (
         'if [[ "$kiwi_profiles" != *"GNOME"* ]] && [[ "$kiwi_profiles" != *"KDE"* ]]; then\n'
         "\t## Enable initial-setup\n"

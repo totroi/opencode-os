@@ -57,7 +57,5 @@
 		<package name="nano"/>
 		<package name="rsync"/>
 		<package name="zram-generator"/>
-
-		<ignore name="initial-setup"/>
 	</packages>
 </image>
