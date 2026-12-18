@@ -9,7 +9,7 @@ customizados) e o `installer_data.json` apontando para ele.
 > **Limite importante:** o FileVault está ligado e a chave do volume Data do
 > macOS é selada no Secure Enclave. O Linux **não** desbloqueia nem monta o
 > volume Data. O acesso aos arquivos do Mac é feito por uma partição **exFAT sem
-> FileVault** (`OPENCODE-SHARE`) montada em `/mnt/mac-share`, ou por USB/rede.
+> FileVault** (`OPENCODE`) montada em `/mnt/mac-share`, ou por USB/rede.
 > Não coloque segredos nessa partição.
 
 ## O que a imagem contém
@@ -63,7 +63,7 @@ atualização para o macOS 27.3 há cerca de **129,2 GB livres** no container
 (≈ 120 GiB no `df`; verificado em 18/12/2026). Logo, o total que pode ser
 retirado do container APFS para **Asahi + exFAT** é `129,2 − 38 ≈ 91 GB`:
 
-| Cenário | exFAT `OPENCODE-SHARE` | Partição do Asahi | macOS livre depois (APFS) | Viável hoje? |
+| Cenário | exFAT `OPENCODE` | Partição do Asahi | macOS livre depois (APFS) | Viável hoje? |
 |---|---:|---:|---:|---|
 | **Escolhido: 40 GB Asahi + 17 GB exFAT** | 17 GB | 40 GB | ~72 GB | Sim, com folga |
 | 50 GB Asahi + 20 GB exFAT | 20 GB | 50 GB | ~59 GB | Sim |
@@ -90,32 +90,45 @@ livres no macOS (pouca folga sobre a reserva de 38 GB).
 
 1. Fazer backup (Time Machine) e conferir `diskutil list` / `df -h /`.
 2. Reduzir o container APFS pelo total `Asahi + exFAT + folga`, criando a
-   partição **exFAT `OPENCODE-SHARE`** logo após o container APFS. O que sobrar
+   partição **exFAT `OPENCODE`** logo após o container APFS. O que sobrar
    de espaço não alocado depois da exFAT é a área que o instalador usará.
 3. Rodar o `asahi-installer` e escolher **Install an OS into free space** (`f`):
    ele cria as partições do Asahi nessa área livre depois da exFAT (stub APFS
    2,5 GB, EFI, Boot e Root expansível). A exFAT continua acessível ao macOS.
 
-**Alocação escolhida (18/12/2026): 40 GB Asahi + 17 GB exFAT (`OPENCODE-SHARE`)
+**Alocação escolhida (18/12/2026): 40 GB Asahi + 17 GB exFAT (`OPENCODE`)
 = 57 GB.** Com o container em `245,1 GB`, reduza para `188g` (reduz ~57,1 GB) e
-crie a exFAT com 17 GB; após a atualização para o macOS 27.3 sobram cerca de
-72 GB livres dentro do container APFS (bem acima da reserva de 38 GB). Rode o
-`preflight.sh` antes para confirmar o orçamento atual:
+crie a exFAT com 17 GB; após a atualização para o macOS 27.3 e o resize sobram
+cerca de 67,8 GB livres dentro do container APFS (bem acima da reserva de
+38 GB). Rode o `preflight.sh` antes para confirmar o orçamento atual:
 
 ```sh
 # Confira o identificador do container (disk0s2) e os tamanhos antes.
 diskutil list internal
 diskutil apfs resizeContainer disk0s2 188g
-diskutil addPartition disk0s2 exFAT OPENCODE-SHARE 17g
+diskutil addPartition disk0s2 exFAT OPENCODE 17g
 diskutil list internal
 ```
+
+> **Estado em 18/12/2026 (já executado):** container `disk0s2` reduzido para
+> `188,0 GB` e partição exFAT `disk0s5` (`OPENCODE`, 17,0 GB) criada logo após
+> ele, com **40,1 GB de espaço livre** em seguida para o Asahi. O APFS ficou
+> com `67,8 GB` livres (`df -h /`: `63Gi`). Não repita o resize/partição: o
+> próximo passo é só rodar `./bootstrap.sh` e escolher a área livre.
+>
+> **Rótulo exFAT:** o macOS 27.3 rejeita hífen (`OPENCODE-SHARE`) e underscore
+> (`OPENCODE_SHARE`) no nome do volume exFAT (`diskutil`/`newfs_exfat` retornam
+> `does not appear to be a valid volume name`). Por isso o rótulo usado é
+> **`OPENCODE`**, e o `firstboot.sh` monta `LABEL=OPENCODE` em `/mnt/mac-share`.
+> Se o volume for recriado no Linux, use exatamente `OPENCODE` (ou ajuste o
+> `fstab`).
 
 Se quiser mais tarde 50 GB Asahi + 20 GB exFAT (70 GB no total), o container
 iria para `175g` e a exFAT teria `20g` (sobram ~59 GB livres no APFS). Use os
 números que o `preflight.sh` mostrar no momento.
 
 No Disk Utility (GUI): selecione o container APFS → **Partition** → `+` → nome
-`OPENCODE-SHARE`, formato **exFAT**: ele divide o espaço livre; reduza o
+`OPENCODE`, formato **exFAT**: ele divide o espaço livre; reduza o
 container APFS primeiro em `Asahi + exFAT` e deixe a exFAT imediatamente após
 ele. Não crie outras partições entre a exFAT e o espaço livre restante.
 
@@ -212,7 +225,7 @@ No menu do instalador:
 
 1. Escolha a ação **Install an OS into free space** (`f`).
 2. Escolha o sistema **OpenCode OS (Fedora Asahi Remix 45)**.
-3. Escolha a área livre que está **depois da partição `OPENCODE-SHARE`** (o
+3. Escolha a área livre que está **depois da partição `OPENCODE`** (o
    instalador mostra o tamanho livre).
 4. Em **"How much space should be allocated to the new OS?"** (`New OS size`),
    digite `40G` (ou `50G` se o orçamento permitir). O instalador mostra quanto
@@ -237,7 +250,7 @@ O primeiro boot do OpenCode OS:
   `opencode`) e adiciona a linha da partição exFAT em `/etc/fstab`;
 - em tty2 (`Ctrl+Alt+F2`) faça login como `opencode`, troque a senha com
   `passwd` e use `opencode-tui` como fallback;
-- copie os arquivos desejados do macOS para o volume `OPENCODE-SHARE` (aparece
+- copie os arquivos desejados do macOS para o volume `OPENCODE` (aparece
   no Finder) antes de reiniciar; no Linux eles ficam em `/mnt/mac-share`.
 
 ## Segurança e limitações conhecidas

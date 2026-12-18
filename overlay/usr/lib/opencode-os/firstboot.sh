@@ -20,8 +20,8 @@ uid="$(id -u opencode)"
 gid="$(id -g opencode)"
 mkdir -p /mnt/mac-share
 
-if ! grep -q 'OPENCODE-SHARE' /etc/fstab 2>/dev/null; then
-    printf 'LABEL=OPENCODE-SHARE /mnt/mac-share exfat defaults,nofail,uid=%s,gid=%s,umask=022,x-systemd.automount,x-systemd.device-timeout=10s 0 0\n' \
+if ! grep -q 'OPENCODE' /etc/fstab 2>/dev/null; then
+    printf 'LABEL=OPENCODE /mnt/mac-share exfat defaults,nofail,uid=%s,gid=%s,umask=022,x-systemd.automount,x-systemd.device-timeout=10s 0 0\n' \
         "$uid" "$gid" >> /etc/fstab
     # O systemd-fstab-generator já rodou neste boot; recarrega para criar o
     # ponto de montagem/automount agora, sem precisar de outro reboot.

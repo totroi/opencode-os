@@ -42,8 +42,16 @@ if [ "$BUDGET" -lt 0 ]; then
     echo "AVISO: livre abaixo de 38 GB; libere espaço antes de instalar."
 fi
 echo
-if diskutil list internal 2>/dev/null | grep -qiE 'OpenCode|Asahi|Linux'; then
-    echo "AVISO: já existem partições internas com nome OpenCode/Asahi/Linux. Não execute o instalador sem revisar o layout."
+if diskutil list internal 2>/dev/null | grep -qiE 'OpenCode OS|Asahi|Linux'; then
+    echo "AVISO: já existem partições internas do OpenCode OS/Asahi/Linux. Não execute o instalador sem revisar o layout."
+fi
+HAS_SHARE=0
+if diskutil list internal 2>/dev/null | grep -qE 'Microsoft Basic Data +OPENCODE\b'; then
+    HAS_SHARE=1
+    echo "exFAT OPENCODE já existe: $(diskutil list internal 2>/dev/null | grep -E 'Microsoft Basic Data +OPENCODE\b' | awk '{print $NF}')"
+fi
+if diskutil list internal 2>/dev/null | grep -qE 'free space'; then
+    echo "Espaço não alocado (área para o Asahi): $(diskutil list internal 2>/dev/null | grep -E 'free space' | awk '{print $3, $4}')"
 fi
 echo
 
@@ -67,8 +75,13 @@ fi
 echo
 echo "Próximos passos (manual, veja o README):"
 echo "  1. Faça backup."
-echo "  2. Reduza o container APFS pelo total (Asahi + exFAT) e crie a partição exFAT OPENCODE-SHARE;"
-echo "     ex.: com o container em 245,1 GB, 40 GB Asahi + 17 GB exFAT =>"
-echo "     diskutil apfs resizeContainer disk0s2 188g"
-echo "     diskutil addPartition disk0s2 exFAT OPENCODE-SHARE 17g (veja o README)."
-echo "  3. Rode ./bootstrap.sh."
+if [ "$HAS_SHARE" -eq 1 ]; then
+    echo "  2. exFAT OPENCODE já criada; não repita resize/partição (o espaço livre depois dela é do Asahi)."
+    echo "  3. Rode ./bootstrap.sh e escolha 'Install an OS into free space' com 40 GB."
+else
+    echo "  2. Reduza o container APFS pelo total (Asahi + exFAT) e crie a partição exFAT OPENCODE;"
+    echo "     ex.: com o container em 245,1 GB, 40 GB Asahi + 17 GB exFAT =>"
+    echo "     diskutil apfs resizeContainer disk0s2 188g"
+    echo "     diskutil addPartition disk0s2 exFAT OPENCODE 17g (veja o README)."
+    echo "  3. Rode ./bootstrap.sh."
+fi

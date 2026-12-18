@@ -77,7 +77,7 @@ ATENÇÃO — antes de continuar:
     (stub APFS, EFI, Boot e Root) no espaço livre. Operação irreversível sem
     backup.
   * O FileVault continua ligado no macOS. O Linux NÃO consegue ler o volume
-    Data do Mac; use a partição exFAT OPENCODE-SHARE para os arquivos.
+    Data do Mac; use a partição exFAT OPENCODE para os arquivos.
   * O instalador pede a senha de administrador e depois reinicia em 1TR para
     concluir a instalação.
 

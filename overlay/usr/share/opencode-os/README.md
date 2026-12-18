@@ -14,7 +14,7 @@
 ## Arquivos do Mac
 
 O volume Data do macOS tem FileVault ligado e chave selada no Secure Enclave;
-o Linux não consegue desbloqueá-lo. Use a partição exFAT `OPENCODE-SHARE`
+o Linux não consegue desbloqueá-lo. Use a partição exFAT `OPENCODE`
 criada no disco interno (ou um USB exFAT):
 
 ```sh
