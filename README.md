@@ -58,28 +58,28 @@ tools/asahi/opencode-os/
 ## Espaço em disco — leia antes de particionar
 
 O `asahi-installer` usa **38 GB decimais** como reserva mínima de espaço livre
-no container APFS (constante `MIN_FREE_OS = psize("38GB")`). No momento há cerca
-de **109,2 GB livres** no container (≈ 102 GiB no `df`; verificado em
-18/12/2026, pode mudar depois da atualização do macOS ou de backups). Logo, o
-total que pode ser retirado do container APFS para **Asahi + exFAT** é
-`109,2 − 38 ≈ 71 GB`:
+no container APFS (constante `MIN_FREE_OS = psize("38GB")`). Depois da
+atualização para o macOS 27.3 há cerca de **129,2 GB livres** no container
+(≈ 120 GiB no `df`; verificado em 18/12/2026). Logo, o total que pode ser
+retirado do container APFS para **Asahi + exFAT** é `129,2 − 38 ≈ 91 GB`:
 
 | Cenário | exFAT `OPENCODE-SHARE` | Partição do Asahi | macOS livre depois (APFS) | Viável hoje? |
 |---|---:|---:|---:|---|
-| Recomendado com folga | 17 GB | 40 GB | ~52 GB | Sim |
-| 50 GB Asahi + 20 GB exFAT | 20 GB | 50 GB | ~39 GB | Sim, mas apertado |
-| 60 GB Asahi + 10 GB exFAT | 10 GB | 60 GB | ~39 GB | Sim, mas apertado |
-| 50 GB Asahi + 30 GB exFAT | 30 GB | 50 GB | ~29 GB | Só liberando ~9 GB |
-| 60 GB Asahi + 30 GB exFAT | 30 GB | 60 GB | ~19 GB | Só liberando ~19 GB |
+| **Escolhido: 40 GB Asahi + 17 GB exFAT** | 17 GB | 40 GB | ~72 GB | Sim, com folga |
+| 50 GB Asahi + 20 GB exFAT | 20 GB | 50 GB | ~59 GB | Sim |
+| 60 GB Asahi + 10 GB exFAT | 10 GB | 60 GB | ~59 GB | Sim |
+| 50 GB Asahi + 30 GB exFAT | 30 GB | 50 GB | ~49 GB | Sim |
+| 60 GB Asahi + 30 GB exFAT | 30 GB | 60 GB | ~39 GB | Sim, mas no limite |
 
 Sempre rode `./preflight.sh` antes de particionar para recalcular o orçamento
-com o estado atual do disco (a atualização para o macOS 27.3 e snapshots podem
-alterar o espaço livre).
+com o estado atual do disco (backups, snapshots e atualizações podem alterar o
+espaço livre).
 
 A imagem inicial ocupa ~5–6 GB (Minimal ~4,3 GB + OpenCode/deps ~1,5 GB) e o
 Root cresce até o tamanho da partição. Para o uso pedido (OpenCode + ferramentas
-+ arquivos), **40–50 GB de Asahi são suficientes**; para 60 GB com 30 GB de
-exFAT, libere ~19 GB antes e rode `./preflight.sh` para recalcular o orçamento.
++ arquivos), **40–50 GB de Asahi são suficientes**. A alocação escolhida foi
+40 GB de Asahi + 17 GB de exFAT; 60 GB + 30 GB agora cabem, mas deixam só ~39 GB
+livres no macOS (pouca folga sobre a reserva de 38 GB).
 
 > **Atenção à matemática:** a reserva de 38 GB precisa sobrar **dentro do
 > container APFS** depois de reduzir. Se você retirar do APFS apenas o tamanho da
@@ -98,9 +98,9 @@ exFAT, libere ~19 GB antes e rode `./preflight.sh` para recalcular o orçamento.
 
 **Alocação escolhida (18/12/2026): 40 GB Asahi + 17 GB exFAT (`OPENCODE-SHARE`)
 = 57 GB.** Com o container em `245,1 GB`, reduza para `188g` (reduz ~57,1 GB) e
-crie a exFAT com 17 GB; no estado atual sobram ~52 GB livres dentro do container
-APFS (bem acima da reserva de 38 GB). Se depois da atualização para o macOS 27.3
-o `preflight.sh` mostrar outro orçamento, recalcule antes de particionar:
+crie a exFAT com 17 GB; após a atualização para o macOS 27.3 sobram cerca de
+72 GB livres dentro do container APFS (bem acima da reserva de 38 GB). Rode o
+`preflight.sh` antes para confirmar o orçamento atual:
 
 ```sh
 # Confira o identificador do container (disk0s2) e os tamanhos antes.
@@ -111,8 +111,8 @@ diskutil list internal
 ```
 
 Se quiser mais tarde 50 GB Asahi + 20 GB exFAT (70 GB no total), o container
-iria para `175g` e a exFAT teria `20g` (sobra ~1 GB de folga sobre a reserva de
-38 GB). Use os números que o `preflight.sh` mostrar no momento.
+iria para `175g` e a exFAT teria `20g` (sobram ~59 GB livres no APFS). Use os
+números que o `preflight.sh` mostrar no momento.
 
 No Disk Utility (GUI): selecione o container APFS → **Partition** → `+` → nome
 `OPENCODE-SHARE`, formato **exFAT**: ele divide o espaço livre; reduza o
