@@ -169,10 +169,23 @@ def extract_esp(esp_image, target):
 
 
 def add_tree_to_zip(archive, directory, prefix):
+    # asahi-installer's extract_tree() only creates directories for zip
+    # entries that are directories (ZipInfo.is_dir()); it does not create
+    # parent directories for plain file entries. Upstream packages produced
+    # with `zip -r` therefore include explicit dir entries, so we must too
+    # (otherwise copying esp/ fails with FileNotFoundError on the first file).
+    directory = Path(directory)
     for root, dirs, files in os.walk(directory):
         dirs.sort()
+        root_path = Path(root)
+        rel_dir = root_path.relative_to(directory)
+        if rel_dir != Path("."):
+            arcname = prefix + "/" + rel_dir.as_posix() + "/"
+            info = zipfile.ZipInfo(arcname)
+            info.external_attr = (0o040755 << 16) | 0x10
+            archive.writestr(info, b"")
         for filename in sorted(files):
-            path = Path(root) / filename
+            path = root_path / filename
             arcname = prefix + "/" + path.relative_to(directory).as_posix()
             archive.write(path, arcname)
 
