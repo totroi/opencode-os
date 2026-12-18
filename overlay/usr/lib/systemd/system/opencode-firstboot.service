@@ -1,0 +1,15 @@
+[Unit]
+Description=OpenCode OS first boot provisioning
+ConditionPathExists=!/var/lib/opencode-os/firstboot-done
+After=local-fs.target
+Before=greetd.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/opencode-os/firstboot.sh
+RemainAfterExit=yes
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=graphical.target

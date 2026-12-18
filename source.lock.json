@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "fedora_release": "45",
+  "upstream": {
+    "repository": "https://forge.fedoraproject.org/asahi/kiwi-descriptions.git",
+    "branch": "f45",
+    "commit": "cfca689774f52563c6c3ce992b10a09d48e7663d"
+  },
+  "builder_image": "registry.fedoraproject.org/fedora-minimal@sha256:2126697ed16861a91c5fe679aed44b14168e5c69476e36f74e3275143ca2feda",
+  "installer": {
+    "version": "v0.9.2",
+    "url": "https://cdn.asahilinux.org/installer/installer-v0.9.2.tar.gz",
+    "sha256": "484d999e53b4aef27d17c4478e49567e96842f8a6cb35c073a0df5bf0bbe8276"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "version": "2.6.4",
+  "release": "1",
+  "arch": "aarch64",
+  "url": "https://opencode.ai/update/api/latest/desktop/opencode/opencode-desktop-linux-aarch64.rpm",
+  "file": "opencode-desktop-linux-aarch64.rpm",
+  "sha256": "6e3956503e12ba53be9155326801e434fc946bb4285f36f1adff9ccaff46c557",
+  "size": 166126451
+}

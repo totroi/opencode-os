@@ -1,0 +1,19 @@
+#!/bin/sh
+# Executado pelo cage dentro da sessão Wayland do greetd.
+set -eu
+
+if [ -z "${XDG_RUNTIME_DIR:-}" ] && [ -d "/run/user/$(id -u)" ]; then
+    XDG_RUNTIME_DIR="/run/user/$(id -u)"
+    export XDG_RUNTIME_DIR
+fi
+
+export XDG_SESSION_TYPE=wayland
+export XDG_CURRENT_DESKTOP=opencode
+export XDG_SESSION_DESKTOP=opencode
+export GDK_BACKEND=wayland
+export QT_QPA_PLATFORM=wayland
+export ELECTRON_OZONE_PLATFORM_HINT=wayland
+export MOZ_ENABLE_WAYLAND=1
+
+cd "${HOME:-/home/opencode}"
+exec /usr/bin/opencode "$@"

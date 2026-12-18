@@ -1,0 +1,6 @@
+# Saídas locais de build
+/work/
+/out/
+__pycache__/
+*.pyc
+.DS_Store

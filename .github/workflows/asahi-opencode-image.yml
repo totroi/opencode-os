@@ -1,0 +1,57 @@
+name: Build OpenCode OS image (Fedora Asahi 45)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'opencode-os-v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: opencode-os-image-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  image:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install native Podman
+        run: |
+          df -h . "$RUNNER_TEMP"
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends podman
+          podman --version
+
+      - name: Build KIWI image and asahi-installer package
+        run: |
+          chmod +x build/build-image.sh build/prepare-description.py build/make-package.py \
+            installer/bootstrap.sh installer/preflight.sh
+          ./build/build-image.sh
+          df -h . "$RUNNER_TEMP"
+
+      - name: Verify package checksums
+        run: |
+          cd out
+          test -f installer_data.json
+          sha256sum -c SHA256SUMS
+
+      - name: Upload installer artifacts
+        uses: actions/upload-artifact@v6
+        with:
+          name: opencode-os-installer
+          path: |
+            out/*.zip
+            out/installer_data.json
+            out/SHA256SUMS
+            out/image-inputs.json
+            out/recipe-files.json
+            out/logs/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0

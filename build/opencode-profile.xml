@@ -1,0 +1,63 @@
+<image>
+	<profiles>
+		<profile name="OpenCode" description="Minimal OpenCode kiosk">
+			<requires profile="Minimal"/>
+		</profile>
+	</profiles>
+	<packages type="image" patternType="plusRecommended" profiles="OpenCode">
+		<!-- Sessão Wayland mínima: greetd + cage (kiosk) + Mesa/Asahi -->
+		<package name="greetd"/>
+		<package name="cage"/>
+		<package name="mesa-dri-drivers"/>
+		<package name="mesa-vulkan-drivers"/>
+		<package name="mesa-libEGL"/>
+		<package name="mesa-libgbm"/>
+		<!-- O binário do OpenCode (Rune) carrega libvulkan.so.1 em runtime -->
+		<package name="vulkan-loader"/>
+		<package name="libdrm"/>
+		<package name="libxkbcommon"/>
+		<package name="xkeyboard-config"/>
+		<package name="libwayland-client"/>
+		<package name="libwayland-server"/>
+		<package name="libwayland-cursor"/>
+		<package name="libwayland-egl"/>
+		<package name="libseat"/>
+		<package name="fontconfig"/>
+		<package name="google-noto-sans-fonts"/>
+		<package name="google-noto-sans-mono-fonts"/>
+		<package name="hicolor-icon-theme"/>
+		<package name="desktop-file-utils"/>
+		<package name="shared-mime-info"/>
+
+		<!-- Bibliotecas exigidas pelo RPM do OpenCode Desktop -->
+		<package name="alsa-lib"/>
+		<package name="cups-libs"/>
+		<package name="nss"/>
+		<package name="nspr"/>
+		<package name="atk"/>
+		<package name="at-spi2-atk"/>
+		<package name="cairo"/>
+		<package name="pango"/>
+		<package name="dbus-libs"/>
+		<package name="libXcomposite"/>
+		<package name="libXdamage"/>
+		<package name="libXfixes"/>
+		<package name="libXrandr"/>
+		<package name="libX11"/>
+		<package name="libxcb"/>
+
+		<!-- Rede, compartilhamento exFAT e utilitários de console -->
+		<package name="NetworkManager-tui"/>
+		<package name="openssh-server"/>
+		<package name="openssh-clients"/>
+		<package name="exfatprogs"/>
+		<package name="sudo"/>
+		<package name="shadow-utils"/>
+		<package name="git"/>
+		<package name="nano"/>
+		<package name="rsync"/>
+		<package name="zram-generator"/>
+
+		<ignore name="initial-setup"/>
+	</packages>
+</image>

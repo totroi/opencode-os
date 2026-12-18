@@ -1,0 +1,12 @@
+OpenCode OS — Fedora Asahi Remix 45
+
+- tty1: OpenCode Desktop em kiosk Wayland (cage + greetd, usuário opencode)
+- tty2: login de console: opencode (senha inicial: opencode; troque com passwd)
+        rode `opencode-tui` (ou `opencode-cli`) para o CLI/TUI
+- arquivos do Mac: /mnt/mac-share (partição exFAT rotulada OPENCODE-SHARE)
+- rede: nmtui ou nmcli
+- SSH (opcional): sudo systemctl enable --now sshd; adicione sua chave em
+  ~/.ssh/authorized_keys
+
+O volume Data do macOS continua protegido pelo FileVault: o Linux não o lê.
+Use a partição exFAT para transferir os arquivos.

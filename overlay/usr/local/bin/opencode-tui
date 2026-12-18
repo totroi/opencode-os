@@ -1,0 +1,3 @@
+#!/bin/sh
+# Fallback de console (tty2): executa o CLI/TUI embutido no pacote do OpenCode.
+exec /usr/share/opencode/opencode-cli "$@"

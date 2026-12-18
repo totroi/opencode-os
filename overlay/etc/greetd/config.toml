@@ -1,0 +1,13 @@
+[terminal]
+vt = 1
+switch = true
+
+# Kiosk do OpenCode Desktop em Wayland (cage). O greetd roda a sessão como o
+# usuário criado no primeiro boot pelo opencode-firstboot.service.
+[default_session]
+command = "cage -s -- /usr/local/bin/opencode-kiosk"
+user = "opencode"
+
+[initial_session]
+command = "cage -s -- /usr/local/bin/opencode-kiosk"
+user = "opencode"
